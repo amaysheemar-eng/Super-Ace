@@ -1,0 +1,95 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.Random;
+
+public class SuperAceGame extends JPanel implements ActionListener, KeyListener {
+    Timer timer;
+    int aceX = 250;
+    int aceY = 450;
+    int score = 0;
+    boolean gameOver = false;
+    ArrayList<Rectangle> scatters = new ArrayList<>();
+    Random rand = new Random();
+
+    public SuperAceGame() {
+        timer = new Timer(20, this);
+        timer.start();
+        addKeyListener(this);
+        setFocusable(true);
+    }
+
+    public void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        setBackground(Color.BLACK);
+
+        // Draw Super Ace
+        g.setColor(Color.BLUE);
+        g.fillRect(aceX, aceY, 50, 50);
+
+        // Draw scatter objects
+        g.setColor(Color.RED);
+        for (Rectangle scatter : scatters) {
+            g.fillRect(scatter.x, scatter.y, scatter.width, scatter.height);
+        }
+
+        // Draw score
+        g.setColor(Color.WHITE);
+        g.drawString("Score: " + score, 10, 20);
+
+        if (gameOver) {
+            g.setFont(new Font("Arial", Font.BOLD, 30));
+            g.drawString("Game Over!", 180, 250);
+        }
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        if (!gameOver) {
+            if (rand.nextInt(10) == 0) {
+                scatters.add(new Rectangle(rand.nextInt(500), 0, 20, 20));
+            }
+
+            Iterator<Rectangle> it = scatters.iterator();
+            while (it.hasNext()) {
+                Rectangle scatter = it.next();
+                scatter.y += 5;
+
+                if (scatter.intersects(new Rectangle(aceX, aceY, 50, 50))) {
+                    gameOver = true;
+                }
+
+                if (scatter.y > 500) {
+                    it.remove();
+                    score++;
+                }
+            }
+
+            repaint();
+        }
+    }
+
+    public void keyPressed(KeyEvent e) {
+        if (!gameOver) {
+            if (e.getKeyCode() == KeyEvent.VK_LEFT && aceX > 0) {
+                aceX -= 15;
+            }
+            if (e.getKeyCode() == KeyEvent.VK_RIGHT && aceX < 450) {
+                aceX += 15;
+            }
+        }
+    }
+
+    public void keyReleased(KeyEvent e) {}
+    public void keyTyped(KeyEvent e) {}
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Super Ace in Scatter");
+        SuperAceGame game = new SuperAceGame();
+        frame.add(game);
+        frame.setSize(550, 550);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
